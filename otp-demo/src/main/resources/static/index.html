@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Auth OTP App</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: Inter, Arial, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background:
+                radial-gradient(circle at top left, #c7d2fe 0%, transparent 30%),
+                radial-gradient(circle at bottom right, #fbcfe8 0%, transparent 30%),
+                linear-gradient(135deg, #eef2ff, #f8fafc);
+            padding: 24px;
+        }
+
+        .wrap {
+            width: 100%;
+            max-width: 470px;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.88);
+            backdrop-filter: blur(14px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            border-radius: 26px;
+            padding: 28px;
+            box-shadow: 0 18px 50px rgba(79, 70, 229, 0.16);
+        }
+
+        .title {
+            margin: 0;
+            text-align: center;
+            font-size: 28px;
+            font-weight: 800;
+            color: #1e1b4b;
+        }
+
+        .sub {
+            text-align: center;
+            margin: 10px 0 22px;
+            color: #64748b;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .tabs {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 22px;
+        }
+
+        .tab-btn {
+            border: none;
+            border-radius: 14px;
+            padding: 12px 10px;
+            background: #e2e8f0;
+            color: #334155;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.2s ease;
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(135deg, #4f46e5, #7c3aed);
+            color: white;
+            box-shadow: 0 10px 20px rgba(79, 70, 229, 0.25);
+        }
+
+        .section {
+            display: none;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        label {
+            display: block;
+            margin: 12px 0 7px;
+            font-size: 13px;
+            font-weight: 700;
+            color: #334155;
+        }
+
+        input {
+            width: 100%;
+            border: 1px solid #dbe2ea;
+            outline: none;
+            border-radius: 14px;
+            padding: 13px 14px;
+            font-size: 14px;
+            background: #fff;
+            transition: 0.2s ease;
+        }
+
+        input:focus {
+            border-color: #6366f1;
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.12);
+        }
+
+        .main-btn {
+            width: 100%;
+            margin-top: 18px;
+            border: none;
+            border-radius: 16px;
+            padding: 13px;
+            background: linear-gradient(135deg, #4f46e5, #7c3aed);
+            color: white;
+            font-size: 15px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: transform 0.15s ease, box-shadow 0.2s ease;
+            box-shadow: 0 12px 24px rgba(79, 70, 229, 0.22);
+        }
+
+        .main-btn:hover {
+            transform: translateY(-1px);
+        }
+
+        .ghost-btn {
+            width: 100%;
+            margin-top: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 16px;
+            padding: 12px;
+            background: white;
+            color: #334155;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .msg {
+            margin-top: 18px;
+            text-align: center;
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .ok {
+            color: #15803d;
+        }
+
+        .bad {
+            color: #dc2626;
+        }
+
+        .profile-box {
+            margin-top: 18px;
+            padding: 16px;
+            border-radius: 18px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            display: none;
+        }
+
+        .profile-box h4 {
+            margin: 0 0 8px;
+            color: #1e293b;
+            font-size: 15px;
+        }
+
+        .profile-text {
+            color: #475569;
+            font-size: 14px;
+            word-break: break-word;
+        }
+
+        .hint {
+            margin-top: 10px;
+            text-align: center;
+            color: #94a3b8;
+            font-size: 12px;
+        }
+
+        .mini-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 16px;
+        }
+
+        @media (max-width: 520px) {
+            .mini-row {
+                grid-template-columns: 1fr;
+            }
+
+            .tabs {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="wrap">
+    <div class="card">
+        <h1 class="title">Auth OTP App</h1>
+        <p class="sub">
+            Signup, verify your email with OTP, login, and use cookie-based auth like a real app.
+        </p>
+
+        <div class="tabs">
+            <button id="signupTab" class="tab-btn active" onclick="showSection('signup')">Signup</button>
+            <button id="otpTab" class="tab-btn" onclick="showSection('otp')">Verify OTP</button>
+            <button id="loginTab" class="tab-btn" onclick="showSection('login')">Login</button>
+        </div>
+
+        <div id="signup" class="section active">
+            <label for="signupName">Name</label>
+            <input type="text" id="signupName" placeholder="Enter your name">
+
+            <label for="signupEmail">Email</label>
+            <input type="email" id="signupEmail" placeholder="Enter your email">
+
+            <label for="signupPassword">Password</label>
+            <input type="password" id="signupPassword" placeholder="Enter your password">
+
+            <button class="main-btn" onclick="signup()">Create Account</button>
+        </div>
+
+        <div id="otp" class="section">
+            <label for="otpEmail">Email</label>
+            <input type="email" id="otpEmail" placeholder="Enter your email">
+
+            <label for="otpValue">OTP</label>
+            <input type="text" id="otpValue" maxlength="6" placeholder="Enter 6-digit OTP">
+
+            <button class="main-btn" onclick="verifyOtp()">Verify Email</button>
+        </div>
+
+        <div id="login" class="section">
+            <label for="loginEmail">Email</label>
+            <input type="email" id="loginEmail" placeholder="Enter your email">
+
+            <label for="loginPassword">Password</label>
+            <input type="password" id="loginPassword" placeholder="Enter your password">
+
+            <button class="main-btn" onclick="login()">Login</button>
+
+            <div class="mini-row">
+                <button class="ghost-btn" onclick="loadProfile()">Load Profile</button>
+                <button class="ghost-btn" onclick="logout()">Logout</button>
+            </div>
+        </div>
+
+        <div id="msg" class="msg"></div>
+
+        <div id="profileBox" class="profile-box">
+            <h4>Profile Result</h4>
+            <div id="profileText" class="profile-text"></div>
+        </div>
+
+        <div class="hint">Flow: signup → verify OTP → login → load profile</div>
+    </div>
+</div>
+
+<script>
+    function showSection(name) {
+        document.getElementById("signup").classList.remove("active");
+        document.getElementById("otp").classList.remove("active");
+        document.getElementById("login").classList.remove("active");
+
+        document.getElementById("signupTab").classList.remove("active");
+        document.getElementById("otpTab").classList.remove("active");
+        document.getElementById("loginTab").classList.remove("active");
+
+        document.getElementById(name).classList.add("active");
+        document.getElementById(name + "Tab").classList.add("active");
+
+        clearMsg();
+    }
+
+    function setMsg(text, ok) {
+        const msg = document.getElementById("msg");
+        msg.innerText = text;
+        msg.className = ok ? "msg ok" : "msg bad";
+    }
+
+    function clearMsg() {
+        const msg = document.getElementById("msg");
+        msg.innerText = "";
+        msg.className = "msg";
+    }
+
+    function showProfile(text) {
+        const box = document.getElementById("profileBox");
+        const area = document.getElementById("profileText");
+        box.style.display = "block";
+        area.innerText = text;
+    }
+
+    function hideProfile() {
+        document.getElementById("profileBox").style.display = "none";
+        document.getElementById("profileText").innerText = "";
+    }
+
+    async function signup() {
+        hideProfile();
+
+        const name = document.getElementById("signupName").value.trim();
+        const email = document.getElementById("signupEmail").value.trim();
+        const password = document.getElementById("signupPassword").value.trim();
+
+        try {
+            const res = await fetch("/auth/signup", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                credentials: "include",
+                body: JSON.stringify({ name, email, password })
+            });
+
+            const data = await res.json();
+            setMsg(data.msg, data.ok);
+
+            if (data.ok) {
+                document.getElementById("otpEmail").value = email;
+                showSection("otp");
+                setMsg(data.msg, true);
+            }
+        } catch (e) {
+            setMsg("Signup failed", false);
+        }
+    }
+
+    async function verifyOtp() {
+        hideProfile();
+
+        const email = document.getElementById("otpEmail").value.trim();
+        const otp = document.getElementById("otpValue").value.trim();
+
+        try {
+            const res = await fetch("/otp/verify", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                credentials: "include",
+                body: JSON.stringify({ email, otp })
+            });
+
+            const data = await res.json();
+            setMsg(data.msg, data.ok);
+
+            if (data.ok) {
+                document.getElementById("loginEmail").value = email;
+                showSection("login");
+                setMsg("Email verified. Now login.", true);
+            }
+        } catch (e) {
+            setMsg("OTP verification failed", false);
+        }
+    }
+
+    async function login() {
+        hideProfile();
+
+        const email = document.getElementById("loginEmail").value.trim();
+        const password = document.getElementById("loginPassword").value.trim();
+
+        try {
+            const res = await fetch("/auth/login", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                credentials: "include",
+                body: JSON.stringify({ email, password })
+            });
+
+            const data = await res.json();
+            setMsg(data.msg, data.ok);
+        } catch (e) {
+            setMsg("Login failed", false);
+        }
+    }
+
+    async function loadProfile() {
+        try {
+            const res = await fetch("/user/profile", {
+                method: "GET",
+                credentials: "include"
+            });
+
+            const text = await res.text();
+
+            if (res.ok) {
+                setMsg("Profile loaded successfully", true);
+                showProfile(text);
+            } else {
+                setMsg("Unauthorized", false);
+                showProfile(text);
+            }
+        } catch (e) {
+            setMsg("Could not load profile", false);
+        }
+    }
+
+    async function logout() {
+        hideProfile();
+
+        try {
+            const res = await fetch("/auth/logout", {
+                method: "POST",
+                credentials: "include"
+            });
+
+            const data = await res.json();
+            setMsg(data.msg, data.ok);
+        } catch (e) {
+            setMsg("Logout failed", false);
+        }
+    }
+</script>
+</body>
+</html>
